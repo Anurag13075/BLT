@@ -76,38 +76,13 @@ def repo_activity_data(request, slug):
     return JsonResponse(activity_data)
 
 
-def blt_tomato(request):
-    current_dir = Path(__file__).parent.parent
-    json_file_path = current_dir / "fixtures" / "blt_tomato_project_link.json"
+from django.views.generic import RedirectView
 
-    try:
-        with json_file_path.open("r") as json_file:
-            data = json.load(json_file)
-    except (FileNotFoundError, json.JSONDecodeError, IOError):
-        data = []
+blt_tomato = RedirectView.as_view(
+    url="https://github.com/OWASP-BLT/BLT-Tomato",
+    permanent=True,
+)
 
-    processed_projects = []
-    for project in data:
-        funding_details = project.get("funding_details", "").split(", ")
-        funding_links = [url.strip() for url in funding_details if url.startswith("https://")]
-        funding_link = funding_links[0] if funding_links else "#"
-
-        proposal_url = project.get("proposal_url")
-        # Treat "#", "", or anything invalid as None for sorting
-        if proposal_url in ("", "#"):
-            proposal_url = None
-        processed_projects.append(
-            {
-                "project_name": project.get("project_name"),
-                "repo_url": project.get("repo_url"),
-                "funding_hyperlinks": funding_link,
-                "funding_details": project.get("funding_details"),
-                "proposal_url": proposal_url,
-            }
-        )
-    processed_projects.sort(key=lambda x: x["proposal_url"] is None)
-
-    return render(request, "blt_tomato.html", {"projects": processed_projects})
 
 
 @user_passes_test(admin_required)
